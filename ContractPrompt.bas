@@ -38,15 +38,12 @@ Public Sub ExportContractPrompt()
         Exit Sub
     End If
 
-    ' NOTE: MsgBox/InputBox cannot show Persian on many systems, so dialogs are English only.
-    If MsgBox("Add an empty 'Additional instructions' section to the output" & vbCr & _
-              "(you can type into it in the new document)?", vbYesNo + vbQuestion, "Extra instructions") = vbYes Then
-        extra = Tr("placeholderExtra")
-    End If
+    ' No dialogs: the built-in default prompt for the detected language is used as is.
+    extra = ""
 
     Application.ScreenUpdating = False
 
-    ' 1) initial prompt (editable text file, see LoadInitialPrompt)
+    ' 1) initial prompt (built-in default for the detected language)
     outTxt = ChooseInitialPrompt() & vbCr & vbCr
     If Len(Trim$(extra)) > 0 Then
         outTxt = outTxt & Tr("extraTitle") & vbCr & extra & vbCr & vbCr
@@ -72,7 +69,6 @@ Public Sub ExportContractPrompt()
     nDoc.Content.Copy
     Application.ScreenUpdating = oldScreenUpdating
 
-    MsgBox "Done. Comments: " & n & vbCr & "The prompt is in the new document and copied to the clipboard." & vbCr & "If you edited placeholders, copy the text again (Ctrl+A, Ctrl+C).", vbInformation
     Exit Sub
 
 Fail:
@@ -314,21 +310,11 @@ Private Function CloseRow(ByVal ln As String, ByVal cols As Long, ByRef hdr As B
 End Function
 
 ' ------------------------------------------------------------
-'  Initial prompt: built-in default per language; user is asked
-'  whether to keep it or type a custom one
+'  Initial prompt: built-in default for the detected language.
+'  No dialog is shown; the prompt is inserted automatically.
 ' ------------------------------------------------------------
 Private Function ChooseInitialPrompt() As String
-    Dim langName As String
-    If gLang = "fa" Then langName = "Persian" Else langName = "English"
-    If MsgBox("Contract language detected: " & langName & vbCr & vbCr & _
-              "Use the built-in default initial prompt?" & vbCr & vbCr & _
-              "Yes = use default prompt" & vbCr & _
-              "No = leave a placeholder; write your own prompt in the new document", _
-              vbYesNo + vbQuestion, "Initial prompt") = vbYes Then
-        ChooseInitialPrompt = Tr("defaultPrompt")
-    Else
-        ChooseInitialPrompt = Tr("placeholderPrompt")
-    End If
+    ChooseInitialPrompt = Tr("defaultPrompt")
 End Function
 
 Private Function HexVal(ByVal h As String) As Long
